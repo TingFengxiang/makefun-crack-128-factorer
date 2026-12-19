@@ -1,3 +1,10 @@
+"""Factor up to 128 integers below 2^62 into primes, fast.
+
+Reads /input/<id>.in and writes /output/<id>.out when the judge
+mounts them, otherwise reads stdin and prints. Small factors are
+stripped by trial division, primality is deterministic Miller-Rabin
+for this range, and hard composites split with Pollard-Brent.
+"""
 import os
 import sys
 from math import gcd
@@ -95,6 +102,19 @@ def factor(n, out):
     factor(n // d, out)
 
 
+def strip_small_factors(v):
+    """Divide out every prime factor up to 1000; return (rest, factors)."""
+    rest = v
+    factors = []
+    for p in SMALL:
+        if p * p > rest:
+            break
+        while rest % p == 0:
+            factors.append(p)
+            rest //= p
+    return rest, factors
+
+
 def solve_text(text):
     nums = list(map(int, text.split()))
     if not nums:
@@ -106,14 +126,7 @@ def solve_text(text):
     for v in values:
         hit = cache.get(v)
         if hit is None:
-            rest = v
-            factors = []
-            for p in SMALL:
-                if p * p > rest:
-                    break
-                while rest % p == 0:
-                    factors.append(p)
-                    rest //= p
+            rest, factors = strip_small_factors(v)
             if rest > 1:
                 factor(rest, factors)
             factors.sort()
