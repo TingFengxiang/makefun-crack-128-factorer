@@ -3,11 +3,12 @@
 Reads /input/<id>.in and writes /output/<id>.out when the judge
 mounts them, otherwise reads stdin and prints. Small factors are
 stripped by trial division, primality is deterministic Miller-Rabin
-for this range, and hard composites split with Pollard-Brent.
+for this range, prime squares split by exact integer square root,
+and hard composites split with Pollard-Brent.
 """
 import os
 import sys
-from math import gcd
+from math import gcd, isqrt
 
 # Deterministic Miller-Rabin bases for n < 2^64
 # (covers the whole input range, max 4611686018427387903 < 2^62).
@@ -96,6 +97,12 @@ def factor(n, out):
         return
     if is_prime(n):
         out.append(n)
+        return
+    root = isqrt(n)
+    if root * root == n:
+        # Exact square (often a prime square): split without Pollard.
+        factor(root, out)
+        factor(root, out)
         return
     d = pollard_brent(n)
     factor(d, out)
