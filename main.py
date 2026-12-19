@@ -114,7 +114,7 @@ def strip_small_factors(v):
     rest = v
     factors = []
     for p in SMALL:
-        if p * p > rest:
+        if rest == 1 or p * p > rest:
             break
         while rest % p == 0:
             factors.append(p)
